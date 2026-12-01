@@ -1,0 +1,32 @@
+---
+- name: Configure Infrastructure and Deploy Monitoring & Logging Stack
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Docker and Docker Compose
+      apt:
+        name:
+          - docker.io
+          - docker-compose
+        state: present
+
+    - name: Start and enable Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Copy stack files to target node
+      copy:
+        src: ../
+        dest: /opt/devops-stack/
+
+    - name: Start application, ELK, and monitoring stack
+      command: docker-compose up -d
+      args:
+        chdir: /opt/devops-stack/
